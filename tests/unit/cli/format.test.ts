@@ -12,6 +12,7 @@ const URL_B = 'https://github.com/acme/repo/pull/22';
 
 function makeAuthored(overrides: Partial<AuthoredPrEntry>): AuthoredPrEntry {
   return {
+    number: 1,
     title: 'Add feature',
     url: URL_A,
     actionable: true,
@@ -26,6 +27,7 @@ function makeAuthored(overrides: Partial<AuthoredPrEntry>): AuthoredPrEntry {
 
 function makeReviewing(overrides: Partial<ReviewingPrEntry>): ReviewingPrEntry {
   return {
+    number: 1,
     title: 'Fix bug',
     url: URL_A,
     actionable: true,
@@ -67,44 +69,46 @@ function visibleLineWidths(table: string): number[] {
 describe('formatAuthoredTable', () => {
   const prs = [
     makeAuthored({ title: 'Short', url: URL_A }),
-    makeAuthored({ title: 'A much longer title', url: URL_B }),
+    makeAuthored({ number: 22, title: 'A much longer title', url: URL_B }),
   ];
 
-  it('shows the title and the URL when hyperlinks are off', () => {
+  it('shows the number, the title and the URL when hyperlinks are off', () => {
     const out = formatAuthoredTable(prs, false);
-    expect(out).toContain(`Short (${URL_A})`);
+    expect(out).toContain(`(#1) Short (${URL_A})`);
     expect(out).not.toContain('\x1b');
   });
 
-  it('links the title and hides the URL when hyperlinks are on', () => {
+  it('links the number and the title, and hides the URL when hyperlinks are on', () => {
     const out = formatAuthoredTable(prs, true);
-    expect(out).toContain(hyperlink('Short', URL_A));
+    expect(out).toContain(hyperlink('(#1) Short', URL_A));
     expect(out).not.toContain(`(${URL_A})`);
   });
 
   it('aligns the borders by the visible width when hyperlinks are on', () => {
     const out = formatAuthoredTable(prs, true);
     expect(new Set(visibleLineWidths(out)).size).toBe(1);
-    expect(out).toContain(`+${'-'.repeat('A much longer title'.length + 2)}+`);
+    expect(out).toContain(
+      `+${'-'.repeat('(#22) A much longer title'.length + 2)}+`
+    );
   });
 });
 
 describe('formatReviewingTable', () => {
   const prs = [
     makeReviewing({ title: 'Fix bug', url: URL_A }),
-    makeReviewing({ title: 'Improve styles', url: URL_B }),
+    makeReviewing({ number: 22, title: 'Improve styles', url: URL_B }),
   ];
   const counts = new Map([['alice', 1]]);
 
-  it('shows the title and the URL when hyperlinks are off', () => {
+  it('shows the number, the title and the URL when hyperlinks are off', () => {
     const out = formatReviewingTable(prs, counts, false);
-    expect(out).toContain(`Fix bug (${URL_A})`);
+    expect(out).toContain(`(#1) Fix bug (${URL_A})`);
     expect(out).not.toContain('\x1b');
   });
 
   it('aligns the borders by the visible width when hyperlinks are on', () => {
     const out = formatReviewingTable(prs, counts, true);
-    expect(out).toContain(hyperlink('Improve styles', URL_B));
+    expect(out).toContain(hyperlink('(#22) Improve styles', URL_B));
     expect(new Set(visibleLineWidths(out)).size).toBe(1);
   });
 });

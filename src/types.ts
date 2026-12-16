@@ -60,6 +60,7 @@ export interface UserLoc {
 }
 
 export interface AuthoredPrEntry {
+  number: number;
   title: string;
   url: string;
   actionable: boolean;
@@ -71,6 +72,7 @@ export interface AuthoredPrEntry {
 }
 
 export interface ReviewingPrEntry {
+  number: number;
   title: string;
   url: string;
   actionable: boolean;

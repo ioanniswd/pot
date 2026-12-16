@@ -15,6 +15,10 @@ export class Pr {
     return this.raw.author.login;
   }
 
+  get number(): number {
+    return this.raw.number;
+  }
+
   get title(): string {
     return this.raw.title;
   }

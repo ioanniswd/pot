@@ -199,24 +199,24 @@ $ pot --user=doe
 | john | 3        | 2         | 5     | 5287 / 2095   | 1           | 5270 / 2035       | 1         |
 +------+----------+-----------+-------+---------------+-------------+-------------------+-----------+
 
-+------------+-----------+-------------+---------------------------+
-|                         Authored                                 |
-+------------+-----------+-------------+---------------------------+
-| Actionable | Approvals | +/-         | PR                        |
-+------------+-----------+-------------+---------------------------+
-| Yes        | 2 / 2     | 4729 / 1561 | Add feature cool (PR_url) |
-| No         | 1 / 3     | 12 / 58     | Fix bug wah(PR_url)       |
-+------------+-----------+-------------+---------------------------+
++------------+-----------+-------------+----------------------------------+
+|                         Authored                                        |
++------------+-----------+-------------+----------------------------------+
+| Actionable | Approvals | +/-         | PR                               |
++------------+-----------+-------------+----------------------------------+
+| Yes        | 2 / 2     | 4729 / 1561 | (#203) Add feature cool (PR_url) |
+| No         | 1 / 3     | 12 / 58     | (#198) Fix bug wah(PR_url)       |
++------------+-----------+-------------+----------------------------------+
 
-+------------+-----------+---------------------+-----------+-----------+--------------------------+
-|                                      Reviewing                                                  |
-+------------+-----------+---------------------+-----------+-----------+--------------------------+
-| Actionable | Untouched | Author: Actionables | Approvals | +/-       | PR                       |
-+------------+-----------+---------------------+-----------+-----------+--------------------------+
-| Yes        | Yes       | john: 1             | 1 / 2     | 304 / 39  | Add feature wow (PR_url) |
-| Yes        | No        | john: 1             | 0 / 2     | 237 / 435 | Fix bug dang (PR_url)    |
-| No         | No        | jane: 1             | 3 / 3     | 5 / 2     | Improve styles (PR_url)  |
-+------------+-----------+---------------------+-----------+-----------+--------------------------+
++------------+-----------+---------------------+-----------+-----------+---------------------------------+
+|                                      Reviewing                                                         |
++------------+-----------+---------------------+-----------+-----------+---------------------------------+
+| Actionable | Untouched | Author: Actionables | Approvals | +/-       | PR                              |
++------------+-----------+---------------------+-----------+-----------+---------------------------------+
+| Yes        | Yes       | john: 1             | 1 / 2     | 304 / 39  | (#201) Add feature wow (PR_url) |
+| Yes        | No        | john: 1             | 0 / 2     | 237 / 435 | (#187) Fix bug dang (PR_url)    |
+| No         | No        | jane: 1             | 3 / 3     | 5 / 2     | (#192) Improve styles (PR_url)  |
++------------+-----------+---------------------+-----------+-----------+---------------------------------+
 ```
 
 Note: Both `--users=<user, names>` and `--user='user'` can be used:
@@ -242,14 +242,16 @@ The ratio of users who have approved the PR, to all users ever involved in the P
 Additions / Deletions in lines of code
 
 #### PR
-In a terminal, the PR title is a link. Ctrl+click the title (Cmd+click on
-macOS) to open the PR. The terminal must support OSC 8 hyperlinks, for example
-GNOME Terminal, Konsole, kitty, WezTerm, Alacritty, Ghostty or iTerm2. The
-macOS Terminal app does not show the link. In tmux 3.4 or later, add
+The PR number and the PR title, for example `(#203) Add feature cool`.
+
+In a terminal, the number and the title are a link. Ctrl+click the link
+(Cmd+click on macOS) to open the PR. The terminal must support OSC 8
+hyperlinks, for example GNOME Terminal, Konsole, kitty, WezTerm, Alacritty,
+Ghostty or iTerm2. The macOS Terminal app does not show the link. In tmux 3.4 or later, add
 `set -as terminal-features ",*:hyperlinks"` to the tmux configuration.
 
-When the output goes to a pipe or a file, the PR column shows the title and the
-URL, as in the example above.
+When the output goes to a pipe or a file, the PR column shows the number, the
+title and the URL, as in the example above.
 
 ## List all of user's PR urls
 
