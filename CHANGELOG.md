@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-16
+
 ### Added
 - The PR column of the Authored and Reviewing tables shows the PR number before the title, for example `(#203) Add feature`. The number is part of the link
 - The `--json` output includes the `number` of each PR in `authored` and `reviewing`
