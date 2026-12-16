@@ -50,6 +50,7 @@ export function aggregate(
     if (pr.author === specifiedUser) {
       actionable = pr.authorActionable;
       specifiedUserPrs.authored.push({
+        number: pr.number,
         title: pr.title,
         url: pr.url,
         actionable,
@@ -65,6 +66,7 @@ export function aggregate(
     if (specifiedUser && pr.activeReviewers.includes(specifiedUser)) {
       actionable = pr.reviewerActionable(specifiedUser);
       specifiedUserPrs.reviewing.push({
+        number: pr.number,
         title: pr.title,
         url: pr.url,
         actionable,

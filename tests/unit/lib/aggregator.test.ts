@@ -100,13 +100,14 @@ describe('aggregate — untouchedCountPerAuthor', () => {
 describe('aggregate — specifiedUserPrs', () => {
   it('populates authored entries for specified user', () => {
     const prs = [
-      makeRawPr({ author: { login: 'alice' }, title: 'My PR' }),
+      makeRawPr({ author: { login: 'alice' }, number: 203, title: 'My PR' }),
       makeRawPr({ author: { login: 'bob' }, title: 'Other PR' }),
     ];
 
     const { specifiedUserPrs } = aggregate(prs, 'alice', false);
 
     expect(specifiedUserPrs.authored).toHaveLength(1);
+    expect(specifiedUserPrs.authored[0].number).toBe(203);
     expect(specifiedUserPrs.authored[0].title).toBe('My PR');
   });
 
@@ -170,6 +171,7 @@ describe('aggregate — specifiedUserPrs', () => {
     const prs = [
       makeRawPr({
         author: { login: 'bob' },
+        number: 204,
         title: 'Bob PR',
         reviewRequests: [{ login: 'alice' }],
       }),
@@ -178,6 +180,7 @@ describe('aggregate — specifiedUserPrs', () => {
     const { specifiedUserPrs } = aggregate(prs, 'alice', false);
 
     expect(specifiedUserPrs.reviewing).toHaveLength(1);
+    expect(specifiedUserPrs.reviewing[0].number).toBe(204);
     expect(specifiedUserPrs.reviewing[0].title).toBe('Bob PR');
     expect(specifiedUserPrs.reviewing[0].author).toBe('bob');
   });

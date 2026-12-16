@@ -135,10 +135,11 @@ export function hyperlink(text: string, url: string): string {
 }
 
 function formatPrCell(
-  pr: { title: string; url: string },
+  pr: { number: number; title: string; url: string },
   hyperlinks: boolean
 ): string {
-  return hyperlinks ? hyperlink(pr.title, pr.url) : `${pr.title} (${pr.url})`;
+  const label = `(#${pr.number}) ${pr.title}`;
+  return hyperlinks ? hyperlink(label, pr.url) : `${label} (${pr.url})`;
 }
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: OSC 8 starts with ESC
