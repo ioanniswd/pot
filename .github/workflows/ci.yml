@@ -27,3 +27,19 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
       - uses: ./.github/actions/setup-bun-env
       - run: task build
+
+  # A change goes into master as one merge commit, with its commits in one
+  # straight line on top of master. See the description of the action
+  # check-no-merge-commits.
+  no-merge-commits:
+    name: No merge commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+        with:
+          # The head commit, not the merge commit that GitHub makes for the
+          # pull request. That merge commit is never part of the branch.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: ./.github/actions/check-no-merge-commits

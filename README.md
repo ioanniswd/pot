@@ -437,13 +437,7 @@ $ gh auth status
 
 # Contributing
 
-1. Create an issue describing the purpose of the pull request unless there is one already
-2. Fork the repository ( https://github.com/ioanniswd/pot/fork )
-3. Create your feature branch (`git checkout -b my-new-feature`)
-4. Commit your changes (`git commit -am 'Add some feature'`)
-5. Push to the branch (`git push origin my-new-feature`)
-6. Create a new Pull Request
-
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributors ✨
 

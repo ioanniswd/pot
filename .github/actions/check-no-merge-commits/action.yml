@@ -1,0 +1,54 @@
+name: "Check for merge commits"
+description: >
+  Makes sure that a pull request branch has no merge commits on top of its
+  base branch. The action fails if git rev-list --merges finds a merge commit
+  between the base commit and the head commit, for example a merge of master
+  into the branch from the "Update branch" button.
+
+  The history of master has one shape: each change is one merge commit, and the
+  commits of the change sit in one straight line under it. The pull request
+  merges with a merge commit, and the required status checks make the branch
+  contain the latest master. Thus the author must rebase the branch onto master,
+  not merge master into it. GitHub has no rule for this shape: the rule "Require
+  linear history" also blocks the merge commit that groups a change.
+
+  Requires a checkout of the head commit with the full history
+  (fetch-depth: 0).
+inputs:
+  base:
+    description: "The commit of the base branch"
+    required: false
+    default: ${{ github.event.pull_request.base.sha }}
+  head:
+    description: "The head commit of the pull request"
+    required: false
+    default: ${{ github.event.pull_request.head.sha }}
+  base-ref:
+    description: "The name of the base branch, for the message"
+    required: false
+    default: ${{ github.event.pull_request.base.ref }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Make sure that the branch has no merge commits
+      shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        HEAD: ${{ inputs.head }}
+        BASE_REF: ${{ inputs.base-ref }}
+      run: |
+        set -euo pipefail
+        merges="$(git log --merges --format='%h %s' "${BASE}..${HEAD}")"
+        if [ -n "${merges}" ]; then
+          echo "::error::The branch has merge commits. Rebase it onto ${BASE_REF}, and do not merge ${BASE_REF} into it."
+          echo "The merge commits:"
+          echo "${merges}"
+          echo
+          echo "To rebase, run these commands, or use \"Update with rebase\" on the pull request:"
+          echo "  git fetch origin"
+          echo "  git rebase origin/${BASE_REF}"
+          echo "  git push --force-with-lease"
+          exit 1
+        fi
+        echo "The branch has no merge commits."
