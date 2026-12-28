@@ -20,14 +20,12 @@ Each pull request becomes one merge commit on `master`. The commits of the pull 
 
 The merge commit groups the commits of one pull request, and each commit shows one change. To see this shape, run `git log --graph --oneline master`.
 
-GitHub enforces these rules:
+These [GitHub rulesets](https://github.com/ioanniswd/pot/rules) apply to `master`:
 
-- `master` accepts changes only through a pull request.
-- The only merge method is "Create a merge commit".
-- The branch must contain the latest `master`.
-- The branch must have no merge commits. The CI job `No merge commits` fails if it finds one.
-- The other CI jobs must pass.
-- The code owner must approve the pull request. A new push removes the approval.
+- `require-pull-request`: `master` accepts changes only through a pull request. The only merge method is "Create a merge commit".
+- `no-merge-without-build-pass`: The branch must contain the latest `master`, and the CI jobs must pass. The job `No merge commits` fails if the branch has a merge commit.
+- `require-code-owner-approval`: The code owner must approve the pull request. A new push removes the approval.
+- `master-no-force-push`: Nobody can force-push to `master` or delete it.
 
 ## Make a change
 
