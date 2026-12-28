@@ -42,3 +42,7 @@ done
 ### `.github/actions/setup-bun-env/`
 
 Installs Bun and caches dependencies via `bun install --frozen-lockfile`.
+
+### `.github/actions/check-no-merge-commits/`
+
+Fails if a pull request branch contains a merge commit. The `No merge commits` job in `ci.yml` calls it, on pull requests only. The job name is a required status check in the `no-merge-without-build-pass` ruleset. If you rename the job, update the ruleset.
