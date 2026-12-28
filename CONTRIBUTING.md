@@ -1,0 +1,72 @@
+# Contributing
+
+Each change goes into `master` through a pull request. The code owner (`.github/CODEOWNERS`) reviews and approves it before the merge.
+
+## The history of master
+
+Each pull request becomes one merge commit on `master`. The commits of the pull request sit in one straight line under it:
+
+```text
+*   Merge branch 'feature/show-pr-number'
+|\
+| * Document the PR number column
+| * Show the PR number before the title
+|/
+*   Merge branch 'bug/undefined-options'
+|\
+| * Do not overwrite registered options with undefined
+|/
+```
+
+The merge commit groups the commits of one pull request, and each commit shows one change. To see this shape, run `git log --graph --oneline master`.
+
+GitHub enforces these rules:
+
+- `master` accepts changes only through a pull request.
+- The only merge method is "Create a merge commit".
+- The branch must contain the latest `master`.
+- The branch must have no merge commits. The CI job `No merge commits` fails if it finds one.
+- The other CI jobs must pass.
+- The code owner must approve the pull request. A new push removes the approval.
+
+## Make a change
+
+1. If there is no issue for the change, create one that describes the purpose of the pull request.
+2. If you do not have write access, [fork the repository](https://github.com/ioanniswd/pot/fork).
+3. Create a branch from the latest `master`. Give it a name that shows the type and the change: `feature/show-pr-number`, `bug/undefined-options` or `chore/update-dependencies`.
+4. Make your change, and add tests for it.
+5. Run `task check` for the lint and the type check, and `task test:unit` for the unit tests.
+6. Read your own diff before you ask a person to read it. This is most important if an agent wrote the code.
+7. Commit your changes, and push the branch.
+8. Open a pull request to `master`. In the description, tell the reader what changes and why. Keep it short.
+
+## Keep the commits clean
+
+Put one conceptual change in each commit, and describe that change in the message. If the message contains the word "and", the commit is frequently two commits.
+
+During the review, push each correction as a fixup commit. The reviewer can then see what changed after the last review:
+
+```bash
+git commit --fixup <commit>
+git push
+```
+
+## Prepare the branch for the merge
+
+When the review is complete, squash the fixups and put the branch on top of the latest `master`. Rebase the branch. Do not merge `master` into it.
+
+In these commands, `origin` is this repository. If you work from a fork, add this repository as the remote `upstream`. Then use `upstream` in the first two commands.
+
+```bash
+git fetch origin
+git rebase -i --autosquash origin/master
+git push -f
+```
+
+If you use the "Update branch" button on the pull request, select "Update with rebase". The other option adds a merge commit.
+
+The push removes the approval. Wait until CI passes, then ask for the approval again.
+
+## Merge
+
+After the approval, a maintainer merges the pull request.
