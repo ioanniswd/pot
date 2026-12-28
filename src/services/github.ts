@@ -1,7 +1,7 @@
 import { readCached, writeCached } from './config.js';
 import { ConfigError, GhError } from '../errors.js';
 import { log } from '../logger.js';
-import type { Config, OverviewOptions, RawPr } from '../types.js';
+import type { Config, OverviewOptions, RawPr, RawReview } from '../types.js';
 
 const GH_FIELDS =
   'number,title,url,author,additions,deletions,isDraft,reviews,reviewRequests';
@@ -91,9 +91,40 @@ async function fetchOrReadCached(
   return all;
 }
 
+async function runGh(args: string[], context: string): Promise<string> {
+  const cmd = ['gh', ...args];
+  log(`running: ${cmd.join(' ')}`);
+  const proc = Bun.spawn(cmd, { stdout: 'pipe', stderr: 'pipe' });
+  const [stdout, stderr] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  if (proc.exitCode !== 0) {
+    throw new GhError(`${context} failed: ${stderr.trim()}`);
+  }
+  return stdout;
+}
+
+async function fetchReviews(
+  repo: string,
+  number: number
+): Promise<RawReview[]> {
+  const stdout = await runGh(
+    ['pr', 'view', String(number), '--repo', repo, '--json', 'reviews'],
+    `Fetching reviews for ${repo}#${number}`
+  );
+  try {
+    const { reviews } = JSON.parse(stdout);
+    if (Array.isArray(reviews)) return reviews;
+  } catch {
+    // Report invalid JSON and missing reviews with the same PR context.
+  }
+  throw new GhError(`Failed to parse reviews for ${repo}#${number}`);
+}
+
 async function fetchReposPrs(repo: string): Promise<RawPr[]> {
-  const cmd = [
-    'gh',
+  const args = [
     'pr',
     'list',
     '--repo',
@@ -105,23 +136,21 @@ async function fetchReposPrs(repo: string): Promise<RawPr[]> {
     '--limit',
     '100',
   ];
-  log(`running: ${cmd.join(' ')}`);
-
-  const proc = Bun.spawn(cmd, { stdout: 'pipe', stderr: 'pipe' });
-  await proc.exited;
-
-  const stdout = await new Response(proc.stdout).text();
-  const stderr = await new Response(proc.stderr).text();
-
-  if (proc.exitCode !== 0) {
-    throw new GhError(`gh pr list failed for ${repo}: ${stderr.trim()}`);
-  }
-
+  const stdout = await runGh(args, `gh pr list for ${repo}`);
+  let prs: RawPr[];
   try {
-    return JSON.parse(stdout) as RawPr[];
+    prs = JSON.parse(stdout) as RawPr[];
   } catch {
     throw new GhError(
       `Failed to parse gh output for ${repo}: ${stdout.slice(0, 200)}`
     );
   }
+
+  // gh pr list caps reviews at 100. gh pr view retrieves the full history.
+  for (const pr of prs) {
+    if (pr.reviews?.length === 100) {
+      pr.reviews = await fetchReviews(repo, pr.number);
+    }
+  }
+  return prs;
 }
