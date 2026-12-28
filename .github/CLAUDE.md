@@ -23,9 +23,9 @@ done
 
 ## CI Workflow (`workflows/ci.yml`)
 
-- Triggers: push to any branch, PRs to `main`
+- Triggers: push to `master`, PRs to `master`
 - Permissions: `contents: read` only
-- Jobs: lint-and-typecheck → [unit-tests, build] (parallel) → integration-tests
+- Jobs: lint-and-typecheck → [build, unit-tests] (parallel), and no-merge-commits (PRs only)
 - Uses `task` commands for all CI steps
 
 ## Release Workflow (`workflows/release.yml`)
