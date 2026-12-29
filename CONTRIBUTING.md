@@ -36,7 +36,7 @@ These [GitHub rulesets](https://github.com/ioanniswd/pot/rules) apply to `master
 5. Run `task check` for the lint and the type check, and `task test:unit` for the unit tests.
 6. Read your own diff before you ask a person to read it. This is most important if an agent wrote the code.
 7. Commit your changes, and push the branch.
-8. Open a pull request to `master`. In the description, tell the reader what changes and why. Keep it short.
+8. Open a pull request to `master`, and use the [PR body template](.github/pull_request_template.md).
 
 ## Keep the commits clean
 
@@ -48,6 +48,8 @@ During the review, push each correction as a fixup commit. The reviewer can then
 git commit --fixup <commit>
 git push
 ```
+
+After the push, reply with the hash of the fixup commit in the thread that requested the change. GitHub makes the hash a link, and the reviewer can open the correction directly.
 
 ## Prepare the branch for the merge
 
@@ -68,3 +70,23 @@ The push removes the approval. Wait until CI passes, then ask for the approval a
 ## Merge
 
 After the approval, a maintainer merges the pull request.
+
+## Changelog and releases
+
+`CHANGELOG.md` uses the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). It is for the users of pot. Changes that have no effect on them, such as CI or refactors, do not need an entry.
+
+In your pull request, add the entry below `## [Unreleased]`, under the heading for its type: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`. If the heading is not there, add it. Do not change the version.
+
+```markdown
+## [Unreleased]
+
+### Fixed
+- `--cached` shows the correct number of reviews (#123)
+```
+
+A maintainer makes the release:
+
+1. In `CHANGELOG.md`, change `## [Unreleased]` to the new version and the date, for example `## [3.5.0] - 2027-01-15`. Then add an empty `## [Unreleased]` above it.
+2. Set the same version in `package.json`. Obey [Semantic Versioning](https://semver.org/spec/v2.0.0.html): a correction increases the patch number, a new feature the minor number, and a breaking change the major number.
+3. Merge these changes through a pull request.
+4. Push the tag, for example `v3.5.0`, from the updated `master`. The tag starts the release workflow.
