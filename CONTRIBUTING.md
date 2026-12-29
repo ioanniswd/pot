@@ -2,6 +2,12 @@
 
 Each change goes into `master` through a pull request. The code owner (`.github/CODEOWNERS`) reviews and approves it before the merge.
 
+## Use of AI
+
+You are welcome to use AI, and we encourage it. An agent can write the code, the tests, the commits and the text of the pull request.
+
+However, a human must be involved in the creation of each pull request. Before the pull request is created, a human must approve the changes or features introduced. After that approval, the agent can open the pull request. This is a measure to prevent rogue agents from opening pull requests on their own, adding bloat and features no one asked for.
+
 ## The history of master
 
 Each pull request becomes one merge commit on `master`. The commits of the pull request sit in one straight line under it:
@@ -34,7 +40,7 @@ These [GitHub rulesets](https://github.com/ioanniswd/pot/rules) apply to `master
 3. Create a branch from the latest `master`. Give it a name that shows the type and the change: `feature/show-pr-number`, `bug/undefined-options` or `chore/update-dependencies`.
 4. Make your change, and add tests for it.
 5. Run `task check` for the lint and the type check, and `task test:unit` for the unit tests.
-6. Read your own diff before you ask a person to read it. This is most important if an agent wrote the code.
+6. Read your own diff before you open the pull request. If an agent wrote the code, this is the human approval that [Use of AI](#use-of-ai) requires.
 7. Commit your changes, and push the branch.
 8. Open a pull request to `master`, and use the [PR body template](.github/pull_request_template.md).
 
