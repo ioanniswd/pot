@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-29
+
+### Fixed
+- pot reads all the reviews of a PR that has more than 100 reviews. Before this release, it read only the first 100, and the stats and the review states of that PR could be wrong. If you use `--cached`, run pot one time without it to update the cache
+
 ## [3.4.0] - 2026-12-16
 
 ### Added
