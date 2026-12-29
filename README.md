@@ -1,6 +1,6 @@
 # pot
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-2-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-3-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 A CLI to instantly get an overview of one or more repos' PRs, and decide which PR to act upon next.
@@ -447,14 +447,18 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
 <!-- prettier-ignore-start -->
 <!-- markdownlint-disable -->
 <table>
-  <tr>
-    <td align="center"><a href="https://iridakos.com"><img src="https://avatars3.githubusercontent.com/u/9477868?v=4" width="100px;" alt=""/><br /><sub><b>Lazarus Lazaridis</b></sub></a><br /><a href="#ideas-iridakos" title="Ideas, Planning, & Feedback">🤔</a></td>
-    <td align="center"><a href="https://github.com/sntokos"><img src="https://avatars2.githubusercontent.com/u/56229533?v=4" width="100px;" alt=""/><br /><sub><b>Stefanos Ntokos</b></sub></a><br /><a href="#ideas-sntokos" title="Ideas, Planning, & Feedback">🤔</a></td>
-  </tr>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://iridakos.com"><img src="https://avatars3.githubusercontent.com/u/9477868?v=4?s=100" width="100px;" alt="Lazarus Lazaridis"/><br /><sub><b>Lazarus Lazaridis</b></sub></a><br /><a href="#ideas-iridakos" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/sntokos"><img src="https://avatars2.githubusercontent.com/u/56229533?v=4?s=100" width="100px;" alt="Stefanos Ntokos"/><br /><sub><b>Stefanos Ntokos</b></sub></a><br /><a href="#ideas-sntokos" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/JKBJ828"><img src="https://avatars.githubusercontent.com/u/321372585?v=4?s=100" width="100px;" alt="完全不可爱的新手魔法师"/><br /><sub><b>完全不可爱的新手魔法师</b></sub></a><br /><a href="https://github.com/ioanniswd/pot/commits?author=JKBJ828" title="Code">💻</a> <a href="https://github.com/ioanniswd/pot/commits?author=JKBJ828" title="Tests">⚠️</a></td>
+    </tr>
+  </tbody>
 </table>
 
-<!-- markdownlint-enable -->
+<!-- markdownlint-restore -->
 <!-- prettier-ignore-end -->
+
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
 This project follows the [all-contributors](https://github.com/all-contributors/all-contributors) specification. Contributions of any kind welcome!

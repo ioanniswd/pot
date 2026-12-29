@@ -22,6 +22,16 @@
       "contributions": [
         "ideas"
       ]
+    },
+    {
+      "login": "JKBJ828",
+      "name": "完全不可爱的新手魔法师",
+      "avatar_url": "https://avatars.githubusercontent.com/u/321372585?v=4",
+      "profile": "https://github.com/JKBJ828",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ],
   "contributorsPerLine": 7,
@@ -29,5 +39,6 @@
   "projectOwner": "ioanniswd",
   "repoType": "github",
   "repoHost": "https://github.com",
-  "skipCi": true
+  "skipCi": true,
+  "commitConvention": "angular"
 }
