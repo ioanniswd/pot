@@ -36,7 +36,7 @@ These [GitHub rulesets](https://github.com/ioanniswd/pot/rules) apply to `master
 5. Run `task check` for the lint and the type check, and `task test:unit` for the unit tests.
 6. Read your own diff before you ask a person to read it. This is most important if an agent wrote the code.
 7. Commit your changes, and push the branch.
-8. Open a pull request to `master`. In the description, tell the reader what changes and why. Keep it short.
+8. Open a pull request to `master`, and use the [PR body template](.github/pull_request_template.md).
 
 ## Keep the commits clean
 
