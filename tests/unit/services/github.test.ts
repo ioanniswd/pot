@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { GhError } from '../../../src/errors.js';
+import { Pr } from '../../../src/lib/pr.js';
 import { fetchPrs } from '../../../src/services/github.js';
 import complexFixture from '../../helpers/fixtures/gh_prs_complex.json';
 import simpleFixture from '../../helpers/fixtures/gh_prs_simple.json';
@@ -100,6 +101,85 @@ describe('fetchPrs', () => {
 
     expect(callCount).toBe(2);
     expect(result).toHaveLength(4); // 1 from repo-a + 3 from repo-b
+  });
+
+  describe('full review history', () => {
+    const first = Array.from({ length: 100 }, () => ({
+      author: { login: 'bob' },
+      state: 'CHANGES_REQUESTED' as const,
+      submittedAt: '2024-04-01T00:00:00Z',
+    }));
+    const large = makeRawPr({ number: 42, reviews: first });
+
+    it('uses the later approval without duplicating the first page', async () => {
+      const last = {
+        author: { login: 'bob' },
+        state: 'APPROVED',
+        submittedAt: '2024-04-02T00:00:00Z',
+      };
+      const short = makeRawPr({ number: 1, reviews: first.slice(1) });
+      const calls: string[][] = [];
+      mockGh((cmd) => {
+        calls.push(cmd);
+        const stdout = cmd.includes('list')
+          ? JSON.stringify([short, large])
+          : JSON.stringify({ reviews: [...first, last] });
+        return { stdout, stderr: '', exitCode: 0 };
+      });
+
+      const prs = await fetchPrs(makeConfig(), {});
+
+      expect(prs[1].reviews).toHaveLength(101);
+      expect(new Pr(prs[1]).numOfApprovals).toBe(1);
+      expect(new Pr(prs[1]).activeReviewers).toEqual([]);
+      expect(prs[0]).toEqual(short);
+      expect(calls).toHaveLength(2);
+      expect(calls[1]).toEqual([
+        'gh',
+        'pr',
+        'view',
+        '42',
+        '--repo',
+        'test-owner/test-repo',
+        '--json',
+        'reviews',
+      ]);
+    });
+
+    it('keeps exactly 100 reviews when the list is already complete', async () => {
+      mockGh((cmd) => ({
+        stdout: JSON.stringify(
+          cmd.includes('list') ? [large] : { reviews: first }
+        ),
+        stderr: '',
+        exitCode: 0,
+      }));
+
+      const [pr] = await fetchPrs(makeConfig(), {});
+      expect(pr.reviews).toEqual(first);
+    });
+
+    it('rejects a view response without a review array', async () => {
+      mockGh((cmd) => ({
+        stdout: cmd.includes('list')
+          ? JSON.stringify([large])
+          : '{"reviews":null}',
+        stderr: '',
+        exitCode: 0,
+      }));
+
+      await expect(fetchPrs(makeConfig(), {})).rejects.toBeInstanceOf(GhError);
+    });
+
+    it('does not return truncated reviews if gh pr view fails', async () => {
+      mockGh((cmd) =>
+        cmd.includes('list')
+          ? { stdout: JSON.stringify([large]), stderr: '', exitCode: 0 }
+          : { stdout: '', stderr: 'rate limit', exitCode: 1 }
+      );
+
+      await expect(fetchPrs(makeConfig(), {})).rejects.toBeInstanceOf(GhError);
+    });
   });
 
   describe('draft PRs', () => {
