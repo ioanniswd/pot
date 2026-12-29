@@ -5,6 +5,7 @@
 ## Checks
 
 - [ ] I have read the [contributing guidelines](https://github.com/ioanniswd/pot/blob/master/CONTRIBUTING.md)
+- [ ] A human has approved the changes before the PR was created
 - [ ] Each commit has one conceptual change
 - [ ] My code obeys the style of the repository, and `task check` passes
 - [ ] I added or updated the unit tests for my change
