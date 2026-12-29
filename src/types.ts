@@ -32,6 +32,7 @@ export interface Config {
 export interface RegisteredPreset {
   ownerName?: string;
   repositoryNames?: string;
+  all?: boolean;
   users?: string;
   user?: string;
 }
@@ -39,6 +40,7 @@ export interface RegisteredPreset {
 export interface OverviewOptions {
   ownerName?: string;
   repositoryNames?: string;
+  all?: boolean;
   users?: string;
   user?: string;
   urlOnly?: boolean;

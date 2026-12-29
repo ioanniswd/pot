@@ -235,6 +235,13 @@ one to simply pass the `--user` argument and get information on the status of al
 users with which they share any PRs, without explicitly passing a `--users`
 argument.
 
+To see every author and active reviewer in the overview while keeping your
+own PR details, run `pot --all --user=doe`. If you saved your username with
+`pot config`, run `pot --all`. This also works with `--json`.
+
+`--all` overrides `--users` on the same command line. You can narrow a saved
+`--all` preset by passing `--users` when you run it.
+
 #### Approvals
 The ratio of users who have approved the PR, to all users ever involved in the PR.
 

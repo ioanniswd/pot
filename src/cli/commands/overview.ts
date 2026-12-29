@@ -36,6 +36,10 @@ export const overviewCommand = defineCommand(
       `  README: ${README_URL}`,
     ].join('\n'),
     flags: {
+      all: {
+        type: Boolean,
+        description: 'Show all authors and active reviewers in the overview',
+      },
       users: {
         type: String,
         description: 'Comma-separated list of users to display',
@@ -74,6 +78,7 @@ export const overviewCommand = defineCommand(
     // the user does not pass the flag. A false value replaces the values that
     // come from a preset.
     let options: OverviewOptions = {
+      all: ctx.flags.all || undefined,
       users: ctx.flags.users,
       user: ctx.flags.user,
       urlOnly: ctx.flags['url-only'] || undefined,
@@ -146,7 +151,7 @@ export const overviewCommand = defineCommand(
     ]);
 
     const usersToInclude =
-      allRelevant.size > 0
+      !options.all && allRelevant.size > 0
         ? [...data.userPrCounts.keys()].filter((u) => allRelevant.has(u))
         : [...data.userPrCounts.keys()];
 
@@ -226,5 +231,9 @@ export function applyPreset(
     Object.entries(options).filter(([, value]) => value !== undefined)
   ) as OverviewOptions;
 
+  // An explicit --users narrows an --all preset.
+  if (options.users !== undefined && options.all === undefined) {
+    givenFlags.all = undefined;
+  }
   return { ...preset, ...givenFlags, registered: undefined };
 }
