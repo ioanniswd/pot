@@ -49,6 +49,8 @@ git commit --fixup <commit>
 git push
 ```
 
+After the push, reply with the hash of the fixup commit in the thread that requested the change. GitHub makes the hash a link, and the reviewer can open the correction directly.
+
 ## Prepare the branch for the merge
 
 When the review is complete, squash the fixups and put the branch on top of the latest `master`. Rebase the branch. Do not merge `master` into it.
