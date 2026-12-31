@@ -18,7 +18,7 @@ tests/
 
 ## Helpers
 
-- **test-data.ts** — Factory functions. Use `makeRawPr({ title: 'custom' })` or `makeConfig({ ownerName: 'x' })` to override specific fields.
+- **test-data.ts** — Factory functions. Use `makeRawPr({ title: 'custom' })` or `makeConfig({ repositories: ['x/y'] })` to override specific fields.
 - **test-utils.ts** — `mockGh(handler)` intercepts `Bun.spawn` calls to `gh`. `restoreGh()` cleans up after each test.
 - **fixtures/** — Real `gh pr list --json` payloads captured from actual PRs. One file per review-state scenario.
 

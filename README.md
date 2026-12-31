@@ -91,7 +91,7 @@ After installing, configure your repositories:
 pot config
 ```
 
-Follow the interactive prompts to set your GitHub owner (org or user) and repository names.
+Follow the interactive prompts to set your repositories (`owner/repo`), caching preference, and default user.
 
 # Usage
 
@@ -289,7 +289,7 @@ You can provide repository information either via command-line options or by sav
 Provide options each time you run `pot`:
 
 ```sh
-$ pot --user=doe --repository_names "octo, cat" --owner_name 'repo_owner_name'
+$ pot --user=doe --repos="org-a/octo,org-b/cat"
 ```
 
 ### Option 2: Save Default Configuration
@@ -297,16 +297,15 @@ $ pot --user=doe --repository_names "octo, cat" --owner_name 'repo_owner_name'
 To save frequently-used repository information:
 
 ```sh
-$ pot --config
+$ pot config
 ```
 
 Follow the interactive wizard to define:
-- **Repository names** (comma-separated): Which repositories to analyze
-- **Owner name**: GitHub user or organization that owns the repositories
+- **Repositories** (comma-separated `owner/repo` pairs): Which repositories to analyze (can belong to different owners or organizations)
 - **Cache enabled**: Whether to cache PR data for faster subsequent runs
 - **Ignore draft PRs**: Whether to remove draft PRs from all output
 
-The configuration is saved to `~/.pot/config` for future use.
+The configuration is saved to `~/.config/pot/config.json` for future use.
 
 ### Draft PRs
 
@@ -327,7 +326,7 @@ In case a command is usually being used with certain options, options can be sav
 under a certain name like so:
 
 ```sh
-$ pot --users=jane,jack --user=doe --repository_names "octo, cat" --register_new <register_name>
+$ pot --users=jane,jack --user=doe --repos="org-a/octo,org-b/cat" --register-new <register_name>
 ```
 And then:
 
@@ -340,7 +339,7 @@ saved registry in the config.
 
 You can also override some of the underlying options saved in the registry:
 ```sh
-$ pot --registered <register_name> --repository_names 'some, other, repos'
+$ pot --registered <register_name> --repos='org-a/some,org-b/other'
 ```
 
 # Speeding up
@@ -376,32 +375,32 @@ present. If not present, the request is made as if `--cached` was ommited.
 This **sends** the request and saves the raw response:
 
 ```sh
-$ pot --users=jane,doe --repository_names=octo --cached
+$ pot --users=jane,doe --repos=myorg/octo --cached
 ```
 
 This **also sends** the request and saves the raw response under a different key:
 
 ```sh
-$ pot --users=jane,doe --repository_names=octo,cat --cached
+$ pot --users=jane,doe --repos=myorg/octo,otherorg/cat --cached
 ```
 
-Subsequent requests made with the repositories being `octo`, `octo,cat` or `cat, octo` and the `--cached` option will use the cached response from the previous requests.
+Subsequent requests made with the repositories being `myorg/octo`, `myorg/octo,otherorg/cat` or `otherorg/cat, myorg/octo` and the `--cached` option will use the cached response from the previous requests.
 For example, the following commands will **not** trigger a request:
 
 ```sh
-$ pot --users=john --repository_names=octo,cat --cached
+$ pot --users=john --repos=myorg/octo,otherorg/cat --cached
 ```
 ```sh
-$ pot --users=jane --repository_names=cat,octo --cached
+$ pot --users=jane --repos=otherorg/cat,myorg/octo --cached
 ```
 ```sh
-$ pot --users=doe --repository_names=octo --cached
+$ pot --users=doe --repos=myorg/octo --cached
 ```
 
-But this one will, since response for repo `cat` alone has not been received so
+But this one will, since response for repo `otherorg/cat` alone has not been received so
 far:
 ```sh
-$ pot --users=doe --repository_names=cat --cached
+$ pot --users=doe --repos=otherorg/cat --cached
 ```
 
 Note: `--cached` is not saved when using `--register` [See `register`](#register)
@@ -431,7 +430,7 @@ $ gh auth status
 **Error:** `Error fetching PRs: repository not found`
 
 **Solution:** Verify that:
-1. The owner name and repository names are correct
+1. Each repository is in `owner/repo` format and spelled correctly
 2. You have access to the repository
 3. The repository exists on GitHub
 

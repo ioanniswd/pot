@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **BREAKING**: Repositories are now configured as `owner/repo` pairs (`repositories` in config and `--repos` CLI flag) instead of a single owner with a list of repository names, so PRs can be fetched across multiple owners (#40)
+
 ## [3.4.1] - 2026-12-29
 
 ### Fixed

@@ -180,8 +180,8 @@ pot --user=alice --url-only --actionable=true
 # Non-actionable PR URLs (waiting on others)
 pot --user=alice --url-only --actionable=false
 
-# Use specific owner and repos (overriding config)
-pot --owner-name=myorg --repository-names=repo1,repo2
+# Use specific repositories across one or more owners (overriding config)
+pot --repos=myorg/repo1,otherorg/repo2
 
 # Use a saved preset
 pot --registered=myteam
@@ -193,11 +193,11 @@ pot --cached
 ## Setup
 
 ```bash
-# First-time setup (sets owner, repos, cache preference, draft PRs, and your GitHub username)
+# First-time setup (sets repositories, cache preference, draft PRs, and your GitHub username)
 pot config
 
 # Save a preset for quick reuse
-pot --owner-name=myorg --repository-names=api,frontend --register-new=myteam
+pot --repos=myorg/api,otherorg/frontend --register-new=myteam
 
 # Verify gh is authenticated
 gh auth status
