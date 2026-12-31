@@ -17,8 +17,7 @@ export function makeRawPr(overrides: Partial<RawPr> = {}): RawPr {
 
 export function makeConfig(overrides: Partial<Config> = {}): Config {
   return {
-    ownerName: 'test-owner',
-    repositoryNames: ['test-repo'],
+    repositories: ['test-owner/test-repo'],
     cacheEnabled: false,
     registered: {},
     ...overrides,

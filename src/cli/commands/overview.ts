@@ -52,10 +52,9 @@ export const overviewCommand = defineCommand(
         type: String,
         description: 'Filter URLs by actionable status (true/false)',
       },
-      'owner-name': { type: String, description: 'GitHub owner (org or user)' },
-      'repository-names': {
+      repos: {
         type: String,
-        description: 'Comma-separated repository names',
+        description: 'Comma-separated repositories in owner/repo format',
       },
       'register-new': {
         type: String,
@@ -83,8 +82,7 @@ export const overviewCommand = defineCommand(
           : ctx.flags.actionable === 'false'
             ? false
             : undefined,
-      ownerName: ctx.flags['owner-name'],
-      repositoryNames: ctx.flags['repository-names'],
+      repos: ctx.flags.repos,
       registerNew: ctx.flags['register-new'],
       registered: ctx.flags.registered,
       cached: ctx.flags.cached || undefined,

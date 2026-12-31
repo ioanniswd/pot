@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { GhError } from '../../../src/errors.js';
+import { ConfigError, GhError } from '../../../src/errors.js';
 import { Pr } from '../../../src/lib/pr.js';
 import { fetchPrs } from '../../../src/services/github.js';
 import complexFixture from '../../helpers/fixtures/gh_prs_complex.json';
@@ -63,10 +63,7 @@ describe('fetchPrs', () => {
       return { stdout: '[]', stderr: '', exitCode: 0 };
     });
 
-    await fetchPrs(
-      makeConfig({ ownerName: 'test-owner', repositoryNames: ['test-repo'] }),
-      {}
-    );
+    await fetchPrs(makeConfig({ repositories: ['test-owner/test-repo'] }), {});
 
     expect(capturedCmd).toContain('gh');
     expect(capturedCmd).toContain('pr');
@@ -83,13 +80,15 @@ describe('fetchPrs', () => {
     expect(capturedCmd).toContain('100');
   });
 
-  it('flattens PRs from multiple repositories', async () => {
-    const repos = ['repo-a', 'repo-b'];
-    let callCount = 0;
+  it('flattens PRs from multiple repositories across different owners', async () => {
+    const repos = ['owner-a/repo-a', 'owner-b/repo-b'];
+    const capturedRepos: string[] = [];
 
     mockGh((cmd) => {
-      callCount++;
-      const isRepoA = cmd.includes('test-owner/repo-a');
+      const repoIdx = cmd.indexOf('--repo');
+      const repo = cmd[repoIdx + 1];
+      capturedRepos.push(repo);
+      const isRepoA = repo === 'owner-a/repo-a';
       return {
         stdout: JSON.stringify(isRepoA ? simpleFixture : complexFixture),
         stderr: '',
@@ -97,10 +96,73 @@ describe('fetchPrs', () => {
       };
     });
 
-    const result = await fetchPrs(makeConfig({ repositoryNames: repos }), {});
+    const result = await fetchPrs(makeConfig({ repositories: repos }), {});
 
-    expect(callCount).toBe(2);
-    expect(result).toHaveLength(4); // 1 from repo-a + 3 from repo-b
+    expect(capturedRepos).toEqual(['owner-a/repo-a', 'owner-b/repo-b']);
+    expect(result).toHaveLength(4); // 1 from owner-a/repo-a + 3 from owner-b/repo-b
+  });
+
+  it('overrides config repositories when --repos option is passed', async () => {
+    const capturedRepos: string[] = [];
+
+    mockGh((cmd) => {
+      capturedRepos.push(cmd[cmd.indexOf('--repo') + 1]);
+      return { stdout: '[]', stderr: '', exitCode: 0 };
+    });
+
+    await fetchPrs(makeConfig({ repositories: ['org-a/old'] }), {
+      repos: 'org-x/api, org-y/web',
+    });
+
+    expect(capturedRepos).toEqual(['org-x/api', 'org-y/web']);
+  });
+
+  it('throws ConfigError when no repositories are configured or passed', async () => {
+    await expect(
+      fetchPrs(makeConfig({ repositories: [] }), {})
+    ).rejects.toBeInstanceOf(ConfigError);
+  });
+
+  it('throws ConfigError when a repository is not in owner/repo format', async () => {
+    await expect(
+      fetchPrs(makeConfig(), { repos: 'missing-owner' })
+    ).rejects.toBeInstanceOf(ConfigError);
+  });
+
+  it('isolates cached entries for same-named repos under different owners', async () => {
+    mockGh((cmd) => {
+      const repo = cmd[cmd.indexOf('--repo') + 1];
+      const pr =
+        repo === 'owner-a/shared'
+          ? makeRawPr({ number: 1 })
+          : makeRawPr({ number: 2 });
+      return { stdout: JSON.stringify([pr]), stderr: '', exitCode: 0 };
+    });
+
+    await fetchPrs(
+      makeConfig({ cacheEnabled: true, repositories: ['owner-a/shared'] }),
+      {}
+    );
+    await fetchPrs(
+      makeConfig({ cacheEnabled: true, repositories: ['owner-b/shared'] }),
+      {}
+    );
+    restoreGh();
+    mockGh(() => {
+      throw new Error('gh must not run on cache hit');
+    });
+
+    const fromA = await fetchPrs(
+      makeConfig({ repositories: ['owner-a/shared'] }),
+      { cached: true }
+    );
+    const fromB = await fetchPrs(
+      makeConfig({ repositories: ['owner-b/shared'] }),
+      { cached: true }
+    );
+
+    expect(fromA.map((p) => p.number)).toEqual([1]);
+    expect(fromB.map((p) => p.number)).toEqual([2]);
   });
 
   describe('full review history', () => {
@@ -211,7 +273,10 @@ describe('fetchPrs', () => {
     it('removes draft PRs from cached data when ignoreDrafts is true', async () => {
       mockPrs();
       await fetchPrs(
-        makeConfig({ cacheEnabled: true, repositoryNames: ['drafts-repo'] }),
+        makeConfig({
+          cacheEnabled: true,
+          repositories: ['test-owner/drafts-repo'],
+        }),
         {}
       );
       restoreGh();
@@ -220,7 +285,10 @@ describe('fetchPrs', () => {
       });
 
       const result = await fetchPrs(
-        makeConfig({ ignoreDrafts: true, repositoryNames: ['drafts-repo'] }),
+        makeConfig({
+          ignoreDrafts: true,
+          repositories: ['test-owner/drafts-repo'],
+        }),
         { cached: true }
       );
 

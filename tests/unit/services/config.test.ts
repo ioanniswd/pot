@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { rm, unlink } from 'node:fs/promises';
 import { ConfigError } from '../../../src/errors.js';
 import {
+  parseRepositories,
   readCached,
   readConfig,
   requireConfig,
@@ -31,8 +32,7 @@ describe('readConfig', () => {
 
   it('returns parsed config when file exists', async () => {
     const config = makeConfig({
-      ownerName: 'myorg',
-      repositoryNames: ['repo1', 'repo2'],
+      repositories: ['org-a/repo1', 'org-b/repo2'],
     });
     await writeConfig(config);
 
@@ -43,7 +43,7 @@ describe('readConfig', () => {
 
 describe('writeConfig', () => {
   it('writes config and can be read back', async () => {
-    const config = makeConfig({ ownerName: 'myorg' });
+    const config = makeConfig({ repositories: ['myorg/repo1'] });
     await writeConfig(config);
 
     const result = await readConfig();
@@ -58,7 +58,7 @@ describe('writeConfig', () => {
 
 describe('requireConfig', () => {
   it('returns config when file exists', async () => {
-    const config = makeConfig({ ownerName: 'myorg' });
+    const config = makeConfig({ repositories: ['myorg/repo1'] });
     await writeConfig(config);
 
     const result = await requireConfig();
@@ -72,36 +72,69 @@ describe('requireConfig', () => {
 
 describe('savePreset', () => {
   it('adds preset to existing config', async () => {
-    const config = makeConfig({ ownerName: 'myorg' });
+    const config = makeConfig({ repositories: ['myorg/repo1'] });
     await writeConfig(config);
 
     await savePreset('work', {
-      ownerName: 'work-org',
-      repositoryNames: 'api,web',
+      repos: 'work-org/api,other-org/web',
     });
 
     const result = await readConfig();
     expect(result?.registered.work).toEqual({
-      ownerName: 'work-org',
-      repositoryNames: 'api,web',
+      repos: 'work-org/api,other-org/web',
     });
-    expect(result?.ownerName).toBe('myorg');
+    expect(result?.repositories).toEqual(['myorg/repo1']);
   });
 
   it('creates default config when none exists and saves preset', async () => {
-    await savePreset('personal', { ownerName: 'my-user' });
+    await savePreset('personal', { repos: 'my-user/side-project' });
 
     const result = await readConfig();
-    expect(result?.registered.personal).toEqual({ ownerName: 'my-user' });
+    expect(result?.registered.personal).toEqual({
+      repos: 'my-user/side-project',
+    });
   });
 
   it('overwrites existing preset with the same name', async () => {
     await writeConfig(makeConfig());
-    await savePreset('work', { ownerName: 'old-org' });
-    await savePreset('work', { ownerName: 'new-org' });
+    await savePreset('work', { repos: 'old-org/repo' });
+    await savePreset('work', { repos: 'new-org/repo' });
 
     const result = await readConfig();
-    expect(result?.registered.work?.ownerName).toBe('new-org');
+    expect(result?.registered.work?.repos).toBe('new-org/repo');
+  });
+});
+
+describe('parseRepositories', () => {
+  it('parses comma-separated owner/repo pairs and trims whitespace', () => {
+    expect(parseRepositories(' org-a/api , org-b/web ')).toEqual([
+      'org-a/api',
+      'org-b/web',
+    ]);
+  });
+
+  it('deduplicates entries case-insensitively while preserving order', () => {
+    expect(parseRepositories(['org-a/api', 'org-b/web', 'ORG-A/API'])).toEqual([
+      'org-a/api',
+      'org-b/web',
+    ]);
+  });
+
+  it('returns an empty array for empty input', () => {
+    expect(parseRepositories('')).toEqual([]);
+    expect(parseRepositories([])).toEqual([]);
+  });
+
+  it('throws ConfigError for entries not in owner/repo format', () => {
+    for (const invalid of [
+      'repo-only',
+      'owner/',
+      '/repo',
+      'a/b/c',
+      'owner/bad repo',
+    ]) {
+      expect(() => parseRepositories(invalid)).toThrow(ConfigError);
+    }
   });
 });
 

@@ -21,8 +21,7 @@ export interface RawPr {
 }
 
 export interface Config {
-  ownerName: string;
-  repositoryNames: string[];
+  repositories: string[];
   cacheEnabled: boolean;
   ignoreDrafts?: boolean;
   user?: string;
@@ -30,15 +29,13 @@ export interface Config {
 }
 
 export interface RegisteredPreset {
-  ownerName?: string;
-  repositoryNames?: string;
+  repos?: string;
   users?: string;
   user?: string;
 }
 
 export interface OverviewOptions {
-  ownerName?: string;
-  repositoryNames?: string;
+  repos?: string;
   users?: string;
   user?: string;
   urlOnly?: boolean;

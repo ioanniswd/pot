@@ -1,6 +1,10 @@
 import { createInterface } from 'node:readline';
 import { defineCommand } from 'clerc';
-import { readConfig, writeConfig } from '../../services/config.js';
+import {
+  parseRepositories,
+  readConfig,
+  writeConfig,
+} from '../../services/config.js';
 
 async function prompt(question: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -16,17 +20,14 @@ export const configCommand = defineCommand(
   {
     name: 'config',
     description:
-      'Interactive setup: configure owner, repositories, cache, and draft PRs',
+      'Interactive setup: configure repositories, cache, and draft PRs',
     flags: {},
   },
   async () => {
     const existing = await readConfig();
 
-    const ownerName = await prompt(
-      `Owner (org or user name)${existing?.ownerName ? ` [${existing.ownerName}]` : ''}: `
-    );
-    const repositoryNames = await prompt(
-      `Repository names (comma-separated)${existing?.repositoryNames?.length ? ` [${existing.repositoryNames.join(',')}]` : ''}: `
+    const repositoriesInput = await prompt(
+      `Repositories (comma-separated owner/repo)${existing?.repositories?.length ? ` [${existing.repositories.join(',')}]` : ''}: `
     );
     const cacheAnswer = await prompt('Enable caching (y/n) [n]: ');
     const ignoreDraftsAnswer = await prompt('Ignore draft PRs (y/n) [n]: ');
@@ -35,13 +36,9 @@ export const configCommand = defineCommand(
     );
 
     const config = {
-      ownerName: ownerName || existing?.ownerName || '',
-      repositoryNames: repositoryNames
-        ? repositoryNames
-            .split(',')
-            .map((r) => r.trim())
-            .filter(Boolean)
-        : (existing?.repositoryNames ?? []),
+      repositories: repositoriesInput
+        ? parseRepositories(repositoriesInput)
+        : (existing?.repositories ?? []),
       cacheEnabled: cacheAnswer.toLowerCase().startsWith('y'),
       ignoreDrafts: ignoreDraftsAnswer.toLowerCase().startsWith('y'),
       user: user || existing?.user,

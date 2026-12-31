@@ -11,11 +11,36 @@ const CONFIG_PATH =
 const CACHE_DIR = join(dirname(CONFIG_PATH), 'cache');
 
 const DEFAULT_CONFIG: Config = {
-  ownerName: '',
-  repositoryNames: [],
+  repositories: [],
   cacheEnabled: false,
   registered: {},
 };
+
+const REPO_PATTERN = /^[^/\s]+\/[^/\s]+$/;
+
+export function parseRepositories(input: string | string[]): string[] {
+  const items = (typeof input === 'string' ? input.split(',') : input)
+    .map((r) => r.trim())
+    .filter(Boolean);
+
+  const unique: string[] = [];
+  const seen = new Set<string>();
+
+  for (const repo of items) {
+    if (!REPO_PATTERN.test(repo)) {
+      throw new ConfigError(
+        `Invalid repository "${repo}". Expected "owner/repo" format.`
+      );
+    }
+    const key = repo.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(repo);
+    }
+  }
+
+  return unique;
+}
 
 export async function readConfig(): Promise<Config | null> {
   try {
@@ -35,7 +60,7 @@ export async function requireConfig(): Promise<Config> {
   const config = await readConfig();
   if (!config) {
     throw new ConfigError(
-      'No config found. Run `pot config` to set up owner and repositories.'
+      'No config found. Run `pot config` to set up repositories.'
     );
   }
   return config;

@@ -14,8 +14,7 @@ function makeOptions(
     user: undefined,
     urlOnly: undefined,
     actionable: undefined,
-    ownerName: undefined,
-    repositoryNames: undefined,
+    repos: undefined,
     registerNew: undefined,
     registered: 'team',
     cached: undefined,
@@ -26,7 +25,7 @@ function makeOptions(
 
 const PRESET: RegisteredPreset = {
   users: 'john-doe,jane-doe,jack-doe',
-  ownerName: 'test-owner',
+  repos: 'org-a/api,org-b/web',
 };
 
 describe('applyPreset', () => {
@@ -34,14 +33,14 @@ describe('applyPreset', () => {
     const result = applyPreset(PRESET, makeOptions());
 
     expect(result.users).toBe('john-doe,jane-doe,jack-doe');
-    expect(result.ownerName).toBe('test-owner');
+    expect(result.repos).toBe('org-a/api,org-b/web');
   });
 
   it('gives passed flags precedence over preset values', () => {
     const result = applyPreset(PRESET, makeOptions({ users: 'jane-doe' }));
 
     expect(result.users).toBe('jane-doe');
-    expect(result.ownerName).toBe('test-owner');
+    expect(result.repos).toBe('org-a/api,org-b/web');
   });
 
   it('keeps passed flags that the preset does not define', () => {
